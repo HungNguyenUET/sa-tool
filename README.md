@@ -62,6 +62,25 @@ cd services/content && ./mvnw spring-boot:run   # Windows: mvnw.cmd spring-boot:
 cd frontend && npm install && npm run dev
 ```
 
+## Viết bài
+
+1. Mở http://localhost:3000/admin (dev: http://localhost:5173/admin), bấm **Bài mới**.
+2. Nhập tiêu đề, tags, nội dung Markdown. Diagram dùng khối ` ```mermaid `, xem trước ngay bên phải.
+3. Bấm **Lưu** (bài ở trạng thái Nháp), rồi **Đăng bài**. Sau 1 đến 2 giây bài xuất hiện ở `/vi`.
+4. Thêm bản tiếng Anh: trong trang sửa bài, bấm `en +`.
+
+Luồng dữ liệu: content-service ghi bài và event vào outbox trong cùng transaction, relay đẩy sang Kafka, discovery-service cập nhật read model mà trang public đọc.
+
+> Trang `/admin` và API `/api/v1/content/admin/**` **chưa có đăng nhập**. Chỉ chạy trên máy local cho tới khi có identity + JWT (ADR-0002).
+
+| API | Mô tả |
+|---|---|
+| `POST /api/v1/content/admin/posts` | Tạo bài (mặc định locale `vi`) |
+| `PUT /api/v1/content/admin/posts/{id}/translations/{locale}` | Sửa hoặc thêm bản dịch |
+| `POST /api/v1/content/admin/posts/{id}/translations/{locale}/publish` | Đăng (hoặc `/unpublish` để gỡ) |
+| `GET /api/v1/discovery/posts?locale=vi&q=&tag=` | Danh sách public, search không dấu |
+| `GET /api/v1/discovery/posts/{locale}/{slug}` | Chi tiết bài |
+
 Reset dữ liệu local: `docker compose -f deploy/docker-compose.yml down -v`.
 
 ## Test
