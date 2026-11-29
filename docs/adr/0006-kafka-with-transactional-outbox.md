@@ -10,7 +10,7 @@
 - Kafka (KRaft, 1 broker khi local). Topic theo aggregate, ví dụ `content.post.events.v1`; partition key = `postId` để giữ thứ tự theo bài.
 - Producer ghi event vào bảng `outbox_event` trong cùng transaction với thay đổi dữ liệu; relay đẩy sang Kafka. Không gửi Kafka trực tiếp trong transaction nghiệp vụ.
 - Consumer idempotent theo `eventId` (bảng `processed_event`). Lỗi xử lý: retry có backoff rồi chuyển sang dead-letter topic (`<topic>.dlt`) bằng `DefaultErrorHandler` + `DeadLetterPublishingRecoverer` của Spring Kafka.
-- Payload là record trong module `platform/event-contracts`.
+- Contract của event là JSON Schema trong `contracts/events/`, do producer sở hữu. Mỗi service tự khai báo record Java của mình (ADR-0008).
 
 ## Phương án đã cân nhắc
 | Phương án | Ưu | Nhược |

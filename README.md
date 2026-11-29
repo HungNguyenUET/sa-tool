@@ -30,9 +30,11 @@ flowchart LR
 | `services/content/` | Post, bản dịch, tag, series, outbox | 8082 |
 | `services/media/` | Metadata ảnh, file trên S3 | 8083 |
 | `services/discovery/` | Read model public, full-text search | 8084 |
-| `platform/event-contracts/` | Event payload dùng chung (Java records) | |
+| `contracts/events/` | JSON Schema của event giữa service (contract, không phải code dùng chung) | |
 | `frontend/` | React SPA | 5173 (dev), 3000 (Docker) |
 | `deploy/` | docker-compose, script khởi tạo PostgreSQL | |
+
+Mỗi service và gateway là một Maven project độc lập: parent `spring-boot-starter-parent`, `mvnw`, `Dockerfile` riêng, version riêng (ADR-0008). Không có root pom và không có thư viện Java dùng chung.
 
 Stack: Java 25, Spring Boot 4.2.0, Spring Cloud 2026.0.0, PostgreSQL 17, Kafka 4.4.0 (KRaft), React 19, Vite 8.
 
@@ -56,7 +58,7 @@ Chỉ chạy hạ tầng, service chạy từ IDE (cấu hình mặc định tr�
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d postgres kafka s3
-./mvnw -pl services/content spring-boot:run
+cd services/content && ./mvnw spring-boot:run   # Windows: mvnw.cmd spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 
@@ -64,15 +66,21 @@ Reset dữ liệu local: `docker compose -f deploy/docker-compose.yml down -v`.
 
 ## Test
 
+Mỗi project test riêng (cần Docker vì test dùng Testcontainers với PostgreSQL, Kafka):
+
 ```bash
-./mvnw verify            # cần Docker: test dùng Testcontainers (PostgreSQL, Kafka)
+cd services/content && ./mvnw verify
+cd gateway && ./mvnw verify
 cd frontend && npm test
 ```
+
+Build image của một service: `docker build -t sa-tool/content-service services/content`.
 
 ## Quy ước
 
 - Mỗi service sở hữu database của mình; không đọc database của service khác.
 - Event giữa service đi qua transactional outbox rồi Kafka (ADR-0006); consumer idempotent theo `eventId`.
+- Producer sở hữu event và JSON Schema trong `contracts/events/`; consumer tự khai báo DTO của mình, bỏ qua field lạ (tolerant reader). Đổi contract phải backward compatible.
 - Thay đổi schema chỉ qua Flyway migration (`src/main/resources/db/migration`).
 - Quyết định kiến trúc mới: thêm ADR trong `docs/adr/` theo `0000-template.md`.
 

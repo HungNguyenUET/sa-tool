@@ -1,13 +1,10 @@
-# Local environment for SA Tool.
+# Local environment for SA Tool. Each service is an independent Maven project built from its own folder.
 #   Full stack:      docker compose -f deploy/docker-compose.yml up -d --build
 #   Infra only:      docker compose -f deploy/docker-compose.yml up -d postgres kafka s3
 #                    (then run services from the IDE; defaults in application.yml point to localhost)
 name: sa-tool
 
 x-service: &service
-  build:
-    context: ..
-    dockerfile: Dockerfile.service
   restart: unless-stopped
   environment: &service-env
     KAFKA_BOOTSTRAP_SERVERS: kafka:19092
@@ -74,10 +71,7 @@ services:
   identity:
     <<: *service
     build:
-      context: ..
-      dockerfile: Dockerfile.service
-      args:
-        MODULE: services/identity
+      context: ../services/identity
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/identity_db
@@ -85,10 +79,7 @@ services:
   content:
     <<: *service
     build:
-      context: ..
-      dockerfile: Dockerfile.service
-      args:
-        MODULE: services/content
+      context: ../services/content
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/content_db
@@ -96,10 +87,7 @@ services:
   media:
     <<: *service
     build:
-      context: ..
-      dockerfile: Dockerfile.service
-      args:
-        MODULE: services/media
+      context: ../services/media
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/media_db
@@ -112,20 +100,14 @@ services:
   discovery:
     <<: *service
     build:
-      context: ..
-      dockerfile: Dockerfile.service
-      args:
-        MODULE: services/discovery
+      context: ../services/discovery
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/discovery_db
 
   gateway:
     build:
-      context: ..
-      dockerfile: Dockerfile.service
-      args:
-        MODULE: gateway
+      context: ../gateway
     restart: unless-stopped
     environment:
       IDENTITY_URI: http://identity:8081

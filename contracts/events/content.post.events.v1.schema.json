@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://satool.local/contracts/events/content.post.events.v1.schema.json",
+  "title": "content.post.events.v1",
+  "description": "Kafka topic owned by content-service. Key = postId. Header 'eventType' names the event. Consumers must be idempotent on eventId and ignore unknown fields.",
+  "oneOf": [
+    { "$ref": "#/$defs/PostTranslationPublished" },
+    { "$ref": "#/$defs/PostTranslationUnpublished" }
+  ],
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "locale": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+    "PostTranslationPublished": {
+      "type": "object",
+      "required": ["eventId", "occurredAt", "workspaceId", "postId", "locale", "slug", "title", "bodyMarkdown", "publishedAt"],
+      "properties": {
+        "eventId": { "$ref": "#/$defs/uuid" },
+        "occurredAt": { "type": "string", "format": "date-time" },
+        "workspaceId": { "$ref": "#/$defs/uuid" },
+        "postId": { "$ref": "#/$defs/uuid" },
+        "locale": { "$ref": "#/$defs/locale" },
+        "slug": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 300 },
+        "summary": { "type": ["string", "null"], "maxLength": 1000 },
+        "bodyMarkdown": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "seriesId": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
+        "seriesOrder": { "type": ["integer", "null"] },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PostTranslationUnpublished": {
+      "type": "object",
+      "required": ["eventId", "occurredAt", "workspaceId", "postId", "locale"],
+      "properties": {
+        "eventId": { "$ref": "#/$defs/uuid" },
+        "occurredAt": { "type": "string", "format": "date-time" },
+        "workspaceId": { "$ref": "#/$defs/uuid" },
+        "postId": { "$ref": "#/$defs/uuid" },
+        "locale": { "$ref": "#/$defs/locale" }
+      }
+    }
+  }
+}
